@@ -6,6 +6,7 @@ import { Instance } from "../project/instance"
 import { Identifier } from "../id/id"
 import PROMPT_INITIALIZE from "./template/initialize.txt"
 import PROMPT_REVIEW from "./template/review.txt"
+import PROMPT_PLAYBOOK from "./template/playbook.txt"
 
 export namespace Command {
   export const Event = {
@@ -37,6 +38,7 @@ export namespace Command {
   export const Default = {
     INIT: "init",
     REVIEW: "review",
+    PLAYBOOK: "playbook",
   } as const
 
   const state = Instance.state(async () => {
@@ -54,6 +56,16 @@ export namespace Command {
         template: PROMPT_REVIEW.replace("${path}", Instance.worktree),
         subtask: true,
       },
+      // Only register playbook command when ACE is enabled
+      ...(cfg.experimental?.ace === true
+        ? {
+            [Default.PLAYBOOK]: {
+              name: Default.PLAYBOOK,
+              description: "manage ACE playbook [list|add|remove|clear|prune]",
+              template: PROMPT_PLAYBOOK,
+            },
+          }
+        : {}),
     }
 
     for (const [name, command] of Object.entries(cfg.command ?? {})) {

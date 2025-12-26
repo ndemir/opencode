@@ -16,6 +16,7 @@ import { Bus } from "../bus"
 import { ProviderTransform } from "../provider/transform"
 import { SystemPrompt } from "./system"
 import { Plugin } from "../plugin"
+import { ACE } from "../ace"
 import PROMPT_PLAN from "../session/prompt/plan.txt"
 import BUILD_SWITCH from "../session/prompt/build-switch.txt"
 import MAX_STEPS from "../session/prompt/max-steps.txt"
@@ -532,7 +533,11 @@ export namespace SessionPrompt {
         agent,
         abort,
         sessionID,
-        system: [...(await SystemPrompt.environment()), ...(await SystemPrompt.custom())],
+        system: [
+          ...(await SystemPrompt.environment()),
+          ...(await SystemPrompt.custom()),
+          ...(await SystemPrompt.playbook()),
+        ],
         messages: [
           ...MessageV2.toModelMessage(sessionMessages),
           ...(isLastStep
@@ -636,6 +641,15 @@ export namespace SessionPrompt {
             },
             result,
           )
+          // ACE: Learn from tool execution errors
+          ACE.onToolResult({
+            tool: item.id,
+            sessionID: input.sessionID,
+            callID: options.toolCallId,
+            output: result.output,
+            metadata: result.metadata,
+            args,
+          }).catch(() => {})
           return result
         },
         toModelOutput(result) {

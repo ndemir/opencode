@@ -1,0 +1,6 @@
+Use the playbook tool to ${args || "list"} the ACE playbook patterns.
+
+If the action is "add", extract the section and content from the arguments.
+If the action is "remove", extract the pattern ID from the arguments.
+
+Available actions: list, add, remove, clear, prune

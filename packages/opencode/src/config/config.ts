@@ -814,6 +814,12 @@ export namespace Config {
             .optional()
             .describe("Tools that should only be available to primary agents."),
           continue_loop_on_deny: z.boolean().optional().describe("Continue the agent loop when a tool call is denied"),
+          ace: z
+            .boolean()
+            .optional()
+            .describe(
+              "Enable ACE (Agentic Context Engineering) - learns from errors and builds a self-updating knowledge base",
+            ),
         })
         .optional(),
     })
